@@ -127,6 +127,26 @@ async def register(request: Request):
     return templates.TemplateResponse("register.html", {"request": request})
 
 
+# Route pour la page d'inscription (alias)
+@app.get("/inscription")
+async def inscription(request: Request):
+    return templates.TemplateResponse("register.html", {"request": request})
+
+
+# Route pour la déconnexion
+@app.get("/logout")
+async def logout(request: Request):
+    """Déconnexion de l'utilisateur - redirige vers l'accueil."""
+    from fastapi.responses import RedirectResponse
+
+    # JWT est stateless, la déconnexion se fait côté client
+    # On redirige simplement vers la page d'accueil
+    response = RedirectResponse(url="/", status_code=302)
+    # On peut aussi supprimer un cookie si utilisé
+    response.delete_cookie("access_token")
+    return response
+
+
 # Route pour souscrire à un abonnement
 @app.get("/subscribe")
 async def subscribe(request: Request):
@@ -611,6 +631,15 @@ async def services(request: Request):
             "year": 2025,
         },
     )
+
+
+# Route pour la page des projets (alias de dashboard pour les utilisateurs non connectés)
+@app.get("/projets", response_class=HTMLResponse)
+async def projets(request: Request):
+    """Page de liste des projets - redirige vers le dashboard."""
+    from fastapi.responses import RedirectResponse
+
+    return RedirectResponse(url="/dashboard", status_code=302)
 
 
 @app.get("/health")
